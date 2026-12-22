@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Claude Code SessionStart hook: Nico's open dashboard notes for this repo.
+"""Claude Code SessionStart hook: this repo's STATUS.md and Nico's open dashboard notes.
 
 Installed in each project repo as .claude/hooks/dashboard-notes.py by
 projects-dashboard/deploy/notes-hook/install.py, and run at every session start
 with the repo's full name:  dashboard-notes.py OWNER/REPO
 
 A note is an open GitHub issue labelled "note", mostly written on the projects
-dashboard (projects.onsnet.nz). Claude Code adds what a SessionStart hook prints
+dashboard (hub.onsnet.nz). Claude Code adds what a SessionStart hook prints
 to the session's context, so every session in the repo starts out knowing them.
 
 Reads through `gh api` only (works on alpha and in cloud sessions). Never blocks a
@@ -14,6 +14,7 @@ session: if gh is missing, signed out or offline, it prints nothing and exits 0.
 """
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,7 +30,25 @@ def gh_api(path):
     return json.loads(out.stdout)
 
 
+def status_reminder():
+    """Remind the session to keep STATUS.md (the project's card on the hub) current."""
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+    path = os.path.join(root, "STATUS.md")
+    try:
+        with open(path, encoding="utf-8") as f:
+            current = f.read().strip()[:1500]
+    except OSError:
+        current = ""
+    lines = ["## This project's STATUS.md", "",
+             "The projects hub shows this project's card from STATUS.md (format in CLAUDE.md, "
+             "\"Keep STATUS.md current\"). Update it before you finish if this session changes "
+             "what's happening, what's next or what waits on Nico."]
+    lines += ["", "Current STATUS.md:", "", current] if current else ["", "There is no STATUS.md yet: create one."]
+    print("\n".join(lines) + "\n")
+
+
 def main():
+    status_reminder()
     if len(sys.argv) != 2 or not shutil.which("gh"):
         return
     repo = sys.argv[1]

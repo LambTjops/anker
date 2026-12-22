@@ -109,3 +109,23 @@ an open GitHub issue in this repo with the label `note`. A SessionStart hook
 them into account; when you've acted on one, reply on the issue with what you did and
 close it. If the hook printed nothing, there are no open notes (or gh isn't signed in:
 `gh api "repos/LambTjops/anker/issues?labels=note"` checks).
+
+## Keep STATUS.md current
+
+The projects hub (hub.onsnet.nz) draws this project's card from `STATUS.md` in the
+repo root. Before you finish any session that changed the project or learned what's
+next, update it, so Nico sees what's true without asking:
+
+```
+---
+status: Building     # Idea, Planning, Building, Waiting on me, Live or Paused
+updated: YYYY-MM-DD  # today
+next: the next step, one line
+waiting: what waits on Nico, one line; leave empty when nothing does
+---
+A few plain lines on what's happening now.
+```
+
+Commit it with your work. If a commit changes only STATUS.md, start its message with
+`Status:` and end it with `[skip ci]`, so no build starts. Leave `status: Paused` alone
+unless Nico says otherwise.
