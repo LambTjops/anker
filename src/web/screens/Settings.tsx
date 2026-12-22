@@ -28,6 +28,7 @@ const FEATURES: { key: FeatureKey; label: string }[] = [
   { key: 'editEndTime', label: 'Tap the end time to change it' },
   { key: 'endDayOffer', label: 'Offer "End the day" when a task wraps up, later in the day' },
   { key: 'earlyBreak', label: 'Offer a break after an early Done' },
+  { key: 'skipDefers', label: 'Stuck → "Skip for now" moves the step behind the others' },
   { key: 'breakNext', label: 'Show what\'s next during a break, with "Start it now"' },
   { key: 'headsUp', label: 'Soft chime 2 minutes before a block or break ends' },
   { key: 'focusRoom', label: '"Join the room" on Focus, for body doubling' },
@@ -64,6 +65,7 @@ export function Settings() {
         editEndTime: s.editEndTime,
         endDayOffer: s.endDayOffer,
         breakNext: s.breakNext,
+        skipDefers: s.skipDefers,
       });
       setRoomUrl(s.focusRoomUrl);
       setMusicUrl(s.focusMusicUrl);

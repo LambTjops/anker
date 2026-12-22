@@ -101,6 +101,7 @@ interface SettingsRow {
   edit_end_time: number;
   end_day_offer: number;
   break_next: number;
+  skip_defers: number;
   end_day_after: string;
 }
 
@@ -198,6 +199,7 @@ export function getSettings(db: Db, defaults: Settings): Settings {
     endDayOffer: row.end_day_offer === 1,
     endDayAfter: row.end_day_after,
     breakNext: row.break_next === 1,
+    skipDefers: row.skip_defers === 1,
   };
 }
 
@@ -208,8 +210,8 @@ export function updateSettings(db: Db, defaults: Settings, patch: Partial<Settin
        (id, focus_minutes, break_minutes, long_break_minutes, long_break_every, heads_up,
         show_clock, show_end_time, early_break, focus_room, focus_room_url,
         calm_focus, focus_music, focus_music_url, edit_end_time,
-        end_day_offer, end_day_after, break_next)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        end_day_offer, end_day_after, break_next, skip_defers)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     next.focusMinutes,
     next.breakMinutes,
@@ -228,6 +230,7 @@ export function updateSettings(db: Db, defaults: Settings, patch: Partial<Settin
     next.endDayOffer ? 1 : 0,
     next.endDayAfter,
     next.breakNext ? 1 : 0,
+    next.skipDefers ? 1 : 0,
   );
   return next;
 }
@@ -594,6 +597,7 @@ export function finishBlock(
   now: Date,
   settings: Settings,
   takeBreak = false,
+  deferStep = false,
 ): FinishResult {
   return db.transaction(() => {
     const block = openBlockRow(db);
@@ -611,6 +615,9 @@ export function finishBlock(
         "UPDATE steps SET status = 'done', done_at = ? WHERE id = ? AND status = 'todo'",
       ).run(iso(now), block.step_id);
       taskDone = finishTaskStartedAsIs(db, block.step_id, now);
+    }
+    if (outcome === 'stuck' && deferStep && block.step_id !== null) {
+      sendStepToBack(db, block.step_id, now);
     }
     if (outcome === 'keep_going' && block.step_id !== null) {
       // Same length as the block you chose, without its +5 mins.
@@ -648,6 +655,22 @@ function finishTaskStartedAsIs(db: Db, stepId: number, now: Date): boolean {
     task.id,
   );
   return true;
+}
+
+/**
+ * Stuck and skipped: put the step behind the task's other open steps, so the next block is on
+ * something else and this one comes back later. A task's only open step stays where it is.
+ */
+function sendStepToBack(db: Db, stepId: number, now: Date): void {
+  const step = stepRow(db, stepId);
+  if (step.status !== 'todo') return;
+  const others = db
+    .prepare("SELECT COUNT(*) FROM steps WHERE task_id = ? AND status = 'todo' AND id != ?")
+    .pluck()
+    .get(step.task_id, stepId) as number;
+  if (others === 0) return;
+  // A position past the end puts it last (updateStep renumbers the task's steps).
+  updateStep(db, stepId, { position: Number.MAX_SAFE_INTEGER }, now);
 }
 
 /** "+5 min" on a running block. */

@@ -76,6 +76,7 @@ export function registerApi(app: FastifyInstance, { db, config, now }: ApiDeps):
         editEndTime: timers.editEndTime,
         endDayOffer: timers.endDayOffer,
         breakNext: timers.breakNext,
+        skipDefers: timers.skipDefers,
       },
       endDayOffer: open !== null && timers.endDayOffer && isEndOfDay(at, day, timers.endDayAfter),
     };
@@ -163,8 +164,9 @@ export function registerApi(app: FastifyInstance, { db, config, now }: ApiDeps):
 
   app.post('/api/blocks/:id/finish', async (req) => {
     const { id } = IdParams.parse(req.params);
-    const { outcome, takeBreak } = FinishBlockBody.parse(req.body);
-    return q.finishBlock(db, id, outcome, now(), settings(), takeBreak);
+    const { outcome, takeBreak, deferStep } = FinishBlockBody.parse(req.body);
+    const s = settings();
+    return q.finishBlock(db, id, outcome, now(), s, takeBreak, deferStep === true && s.skipDefers);
   });
 
   app.patch('/api/blocks/:id', async (req) => {

@@ -111,6 +111,36 @@ describe('the core loop', () => {
     expect(steps[0]!.parentStepId).toBe(stuckId);
   });
 
+  it('stuck and skipped: the step goes behind the other open steps', async () => {
+    await call('POST', '/api/workday/start');
+    const task = await setUpCurrentTask(['Draft intro', 'Find figures', 'Send it']);
+    const { body: block } = await call<Block>('POST', '/api/blocks');
+    advance(25);
+    await call('POST', `/api/blocks/${block.id}/finish`, { outcome: 'stuck', deferStep: true });
+    const { body: steps } = await call<Step[]>('GET', `/api/tasks/${task.id}/steps`);
+    expect(steps.map((s) => s.text)).toEqual(['Find figures', 'Send it', 'Draft intro']);
+    const { body: state } = await call<AppState>('GET', '/api/state');
+    expect(state.currentStep?.text).toBe('Find figures');
+  });
+
+  it('stuck and skipped: an only open step stays, and the switch turns it off', async () => {
+    await call('POST', '/api/workday/start');
+    await setUpCurrentTask(['Draft intro', 'Send it']);
+    await call('PATCH', '/api/settings', { skipDefers: false });
+    let { body: block } = await call<Block>('POST', '/api/blocks');
+    await call('POST', `/api/blocks/${block.id}/finish`, { outcome: 'stuck', deferStep: true });
+    let { body: state } = await call<AppState>('GET', '/api/state');
+    expect(state.currentStep?.text).toBe('Draft intro');
+
+    await call('PATCH', '/api/settings', { skipDefers: true });
+    ({ body: block } = await call<Block>('POST', '/api/blocks'));
+    await call('POST', `/api/blocks/${block.id}/finish`, { outcome: 'done' });
+    ({ body: block } = await call<Block>('POST', '/api/blocks'));
+    await call('POST', `/api/blocks/${block.id}/finish`, { outcome: 'stuck', deferStep: true });
+    ({ body: state } = await call<AppState>('GET', '/api/state'));
+    expect(state.currentStep?.text).toBe('Send it');
+  });
+
   it('starts a task that has no steps as its own single step', async () => {
     await call('POST', '/api/workday/start');
     const task = await setUpCurrentTask([]);
@@ -397,6 +427,7 @@ describe('breaks and timers', () => {
       endDayOffer: true,
       endDayAfter: '15:00',
       breakNext: true,
+      skipDefers: true,
       focusMusicUrl: 'https://app.endel.io/player/focus',
     });
     await call('PATCH', '/api/settings', { focusMinutes: 50, breakMinutes: 10 });
@@ -553,6 +584,7 @@ describe("today's plan and starting", () => {
       editEndTime: true,
       endDayOffer: true,
       breakNext: true,
+      skipDefers: true,
       focusMusicUrl: 'https://app.endel.io/player/focus',
     });
   });

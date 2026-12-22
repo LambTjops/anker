@@ -86,8 +86,8 @@ export const api = {
 
   startBlock: (minutes?: number) =>
     request<Block>('POST', '/api/blocks', minutes === undefined ? undefined : { minutes }),
-  finishBlock: (id: number, outcome: BlockOutcome, takeBreak?: boolean) =>
-    request<FinishResult>('POST', `/api/blocks/${id}/finish`, { outcome, takeBreak }),
+  finishBlock: (id: number, outcome: BlockOutcome, takeBreak?: boolean, deferStep?: boolean) =>
+    request<FinishResult>('POST', `/api/blocks/${id}/finish`, { outcome, takeBreak, deferStep }),
   pauseBlock: (id: number) => request<Block>('POST', `/api/blocks/${id}/pause`),
   resumeBlock: (id: number) => request<Block>('POST', `/api/blocks/${id}/resume`),
   setBreakEnd: (id: number, endsAt: string) =>

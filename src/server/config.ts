@@ -53,6 +53,7 @@ export function defaultSettings(config: Config): Settings {
     editEndTime: true,
     endDayOffer: true,
     breakNext: true,
+    skipDefers: true,
     endDayAfter: '15:00',
     focusMusicUrl: 'https://app.endel.io/player/focus',
   };

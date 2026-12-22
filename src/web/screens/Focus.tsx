@@ -68,9 +68,10 @@ export function Focus({
     block.pausedAt,
   );
 
-  const finish = (outcome: BlockOutcome) =>
+  // deferStep: Stuck → Skip for now sends the step to the back (Settings → skipDefers).
+  const finish = (outcome: BlockOutcome, deferStep?: boolean) =>
     run(async () => {
-      const result = await api.finishBlock(block.id, outcome);
+      const result = await api.finishBlock(block.id, outcome, undefined, deferStep);
       if (outcome === 'done') {
         // A task started as is closes with its one step, so say so.
         celebrate(result.taskDone ? 'Task done.' : 'Done.');
@@ -233,7 +234,12 @@ export function Focus({
             <button class="primary" type="submit" disabled={busy || !smaller.trim()}>
               Use this
             </button>
-            <button class="quiet" type="button" disabled={busy} onClick={() => finish('stuck')}>
+            <button
+              class="quiet"
+              type="button"
+              disabled={busy}
+              onClick={() => finish('stuck', true)}
+            >
               Skip for now
             </button>
           </div>

@@ -48,6 +48,11 @@ export const UpdateStepBody = z
 export const FinishBlockBody = z.object({
   outcome: BlockOutcome,
   takeBreak: z.boolean().optional(),
+  /**
+   * Stuck → "Skip for now": send the step behind the task's other open steps, so a different
+   * one comes next (only when Settings → skipDefers is on and there is another open step).
+   */
+  deferStep: z.boolean().optional(),
 });
 
 /** The shortlist holds at most this many tasks, so a day never starts as a wall. */
@@ -90,6 +95,7 @@ export const UpdateSettingsBody = z
     editEndTime: z.boolean().optional(),
     endDayOffer: z.boolean().optional(),
     breakNext: z.boolean().optional(),
+    skipDefers: z.boolean().optional(),
     /** Local 24-hour time, HH:MM. */
     endDayAfter: z
       .string()
@@ -180,6 +186,8 @@ export interface Settings {
   endDayAfter: string;
   /** The Break screen shows what's next, with "Start it now" (skips the rest of the break). */
   breakNext: boolean;
+  /** Stuck → Skip for now sends the step behind the task's other open steps. */
+  skipDefers: boolean;
   /** A body-doubling room, such as a Discord voice channel. '' when unset. */
   focusRoomUrl: string;
   /** Focus music (Endel by default; Brain.fm or anything else). '' when unset. */
@@ -197,7 +205,8 @@ export type FeatureKey =
   | 'focusMusic'
   | 'editEndTime'
   | 'endDayOffer'
-  | 'breakNext';
+  | 'breakNext'
+  | 'skipDefers';
 
 /** POST /api/blocks/:id/finish */
 export interface FinishResult {
