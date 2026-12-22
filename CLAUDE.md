@@ -100,3 +100,12 @@ Prod is the `anker` service in the host's main `/docker/docker-compose.yml` (net
 ## Brand
 
 The user-facing name is always **Anker**. In code, env and URLs it is lowercase `anker`.
+
+## Notes from the projects dashboard
+
+Nico leaves notes for this project on his dashboard (projects.onsnet.nz). Each one is
+an open GitHub issue in this repo with the label `note`. A SessionStart hook
+(`.claude/hooks/dashboard-notes.py`) prints them at the start of every session. Take
+them into account; when you've acted on one, reply on the issue with what you did and
+close it. If the hook printed nothing, there are no open notes (or gh isn't signed in:
+`gh api "repos/LambTjops/anker/issues?labels=note"` checks).
