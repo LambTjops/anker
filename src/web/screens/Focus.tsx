@@ -72,7 +72,8 @@ export function Focus({
     run(async () => {
       const result = await api.finishBlock(block.id, outcome);
       if (outcome === 'done') {
-        celebrate('Done.');
+        // A task started as is closes with its one step, so say so.
+        celebrate(result.taskDone ? 'Task done.' : 'Done.');
         // Done before time's up: offer a break before moving on. (Time's up starts one.)
         if (!result.break && features.earlyBreak) {
           finished.current = true;

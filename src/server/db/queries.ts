@@ -100,6 +100,7 @@ interface SettingsRow {
   focus_music_url: string;
   edit_end_time: number;
   end_day_offer: number;
+  break_next: number;
   end_day_after: string;
 }
 
@@ -196,6 +197,7 @@ export function getSettings(db: Db, defaults: Settings): Settings {
     editEndTime: row.edit_end_time === 1,
     endDayOffer: row.end_day_offer === 1,
     endDayAfter: row.end_day_after,
+    breakNext: row.break_next === 1,
   };
 }
 
@@ -206,8 +208,8 @@ export function updateSettings(db: Db, defaults: Settings, patch: Partial<Settin
        (id, focus_minutes, break_minutes, long_break_minutes, long_break_every, heads_up,
         show_clock, show_end_time, early_break, focus_room, focus_room_url,
         calm_focus, focus_music, focus_music_url, edit_end_time,
-        end_day_offer, end_day_after)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        end_day_offer, end_day_after, break_next)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     next.focusMinutes,
     next.breakMinutes,
@@ -225,6 +227,7 @@ export function updateSettings(db: Db, defaults: Settings, patch: Partial<Settin
     next.editEndTime ? 1 : 0,
     next.endDayOffer ? 1 : 0,
     next.endDayAfter,
+    next.breakNext ? 1 : 0,
   );
   return next;
 }
@@ -602,22 +605,49 @@ export function finishBlock(
       outcome,
       id,
     );
+    let taskDone = false;
     if (outcome === 'done' && block.step_id !== null) {
       db.prepare(
         "UPDATE steps SET status = 'done', done_at = ? WHERE id = ? AND status = 'todo'",
       ).run(iso(now), block.step_id);
+      taskDone = finishTaskStartedAsIs(db, block.step_id, now);
     }
     if (outcome === 'keep_going' && block.step_id !== null) {
       // Same length as the block you chose, without its +5 mins.
       const seconds = block.base_seconds ?? settings.focusMinutes * 60;
       const next = insertBlock(db, block.step_id, block.workday_id, now, seconds);
-      return { next, break: null };
+      return { next, break: null, taskDone: false };
     }
     if (earnsBreak(outcome, timer(block), now, takeBreak)) {
-      return { next: null, break: startBreak(db, block, now, settings) };
+      return { next: null, break: startBreak(db, block, now, settings), taskDone };
     }
-    return { next: null, break: null };
+    return { next: null, break: null, taskDone };
   })();
+}
+
+/**
+ * A task started as is (its only step is its own title) is finished when that step is:
+ * there's nothing left to decide, so it goes straight to done and "Next up" can follow.
+ * Tasks with real steps stay current, so you can still add one. Returns whether it closed.
+ */
+function finishTaskStartedAsIs(db: Db, stepId: number, now: Date): boolean {
+  const task = db
+    .prepare(
+      `SELECT t.id, t.title, t.status FROM tasks t JOIN steps s ON s.task_id = t.id
+       WHERE s.id = ?`,
+    )
+    .get(stepId) as { id: number; title: string; status: TaskStatus } | undefined;
+  if (!task || task.status !== 'current') return false;
+  const steps = db
+    .prepare("SELECT text, status FROM steps WHERE task_id = ? AND status != 'replaced'")
+    .all(task.id) as { text: string; status: string }[];
+  const asIs = steps.length === 1 && steps[0]!.text === task.title && steps[0]!.status === 'done';
+  if (!asIs) return false;
+  db.prepare("UPDATE tasks SET status = 'done', completed_at = ? WHERE id = ?").run(
+    iso(now),
+    task.id,
+  );
+  return true;
 }
 
 /** "+5 min" on a running block. */

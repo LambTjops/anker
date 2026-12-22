@@ -401,6 +401,15 @@ button.plus-five {
   color: var(--text);
 }
 
+/* Break screen: what comes after it, small and muted. */
+.up-next {
+  gap: 0.25rem;
+}
+
+.up-next .lead {
+  overflow-wrap: anywhere;
+}
+
 .done-list {
   list-style: none;
   padding: 0;

@@ -91,6 +91,8 @@ screen opens with it already picked as #1, so **Start today → Start with "…"
 
 ### 1d.2 A task started as-is finishes itself on Done
 
+> **Shipped 2026-12-22** (see BRIEF §5 and docs/REVIEW-2026-12.md).
+
 **Why:** a task with no steps becomes its own single step. Today that means Done → break → "That task is
 clear" → **Mark task done**: an extra tap and an extra screen, just when momentum matters most.
 
@@ -99,6 +101,9 @@ the title**, the server marks the task done too. The done moment says "Task done
 **Next up**. Tasks with real steps keep "That task is clear" (you may want to add a step).
 
 ### 1d.3 Break screen: what's waiting after the break
+
+> **Shipped 2026-12-22**, with a quiet **Start it now** added because real use showed most breaks get cut short.
+> Switch: Settings → Features → "Show what's next during a break".
 
 **Why:** getting back to work after a break is where ADHD days fall apart. Seeing what's next during the
 break primes the return.

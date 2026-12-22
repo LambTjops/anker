@@ -121,13 +121,34 @@ describe('the core loop', () => {
     const { body: block } = await call<Block>('POST', '/api/blocks');
     expect(block.stepText).toBe('Write report');
     advance(25);
-    await call('POST', `/api/blocks/${block.id}/finish`, { outcome: 'done' });
+    const { body: result } = await call<FinishResult>('POST', `/api/blocks/${block.id}/finish`, {
+      outcome: 'done',
+    });
 
+    // Its one step was the task itself, so Done closes the task: no "That task is clear" stop.
+    expect(result.taskDone).toBe(true);
     ({ body: state } = await call<AppState>('GET', '/api/state'));
-    expect(state.currentTask).toEqual({ id: task.id, title: 'Write report', hasSteps: true });
-    expect(state.currentStep).toBeNull();
+    expect(state.currentTask).toBeNull();
+    const { body: closed } = await call<Task>('GET', `/api/tasks/${task.id}`);
+    expect(closed.status).toBe('done');
     const again = await call<{ error: { code: string } }>('POST', '/api/blocks');
     expect(again.body.error.code).toBe('no_current_step');
+  });
+
+  it('keeps a task with real steps open when its last step is done', async () => {
+    await call('POST', '/api/workday/start');
+    const task = await setUpCurrentTask(['Write report']);
+    await call('POST', `/api/tasks/${task.id}/steps`, { text: 'Send it' });
+    for (let i = 0; i < 2; i++) {
+      const { body: block } = await call<Block>('POST', '/api/blocks');
+      const { body: result } = await call<FinishResult>('POST', `/api/blocks/${block.id}/finish`, {
+        outcome: 'done',
+      });
+      expect(result.taskDone).toBe(false);
+    }
+    const { body: state } = await call<AppState>('GET', '/api/state');
+    expect(state.currentTask?.id).toBe(task.id);
+    expect(state.currentStep).toBeNull();
   });
 
   it('breaks down a task mid-block: a real first step replaces the title', async () => {
@@ -375,6 +396,7 @@ describe('breaks and timers', () => {
       editEndTime: true,
       endDayOffer: true,
       endDayAfter: '15:00',
+      breakNext: true,
       focusMusicUrl: 'https://app.endel.io/player/focus',
     });
     await call('PATCH', '/api/settings', { focusMinutes: 50, breakMinutes: 10 });
@@ -428,6 +450,32 @@ describe("today's plan and starting", () => {
     ({ body: state } = await call<AppState>('GET', '/api/state'));
     expect(state.nextTask).toBeNull();
     expect((await call<Task[]>('GET', '/api/plan')).body.map((t) => t.id)).toEqual([a.id]);
+  });
+
+  it('a planned task started as is closes on Done, and the break already knows the next one', async () => {
+    await call('POST', '/api/workday/start');
+    const [a, b] = [await task('A'), await task('B')];
+    await call('PUT', '/api/plan', { taskIds: [a.id, b.id] });
+    await call('POST', `/api/tasks/${a.id}/current`);
+    const { body: block } = await call<Block>('POST', '/api/blocks');
+    advance(25);
+    const { body: result } = await call<FinishResult>('POST', `/api/blocks/${block.id}/finish`, {
+      outcome: 'done',
+    });
+    expect(result.taskDone).toBe(true);
+    expect(result.break).not.toBeNull();
+
+    let { body: state } = await call<AppState>('GET', '/api/state');
+    expect(state.break).not.toBeNull();
+    expect(state.currentTask).toBeNull();
+    expect(state.nextTask).toEqual({ id: b.id, title: 'B' });
+
+    // "Start it now" on the break: make B current and start, which ends the break.
+    await call('POST', `/api/tasks/${b.id}/current`);
+    await call('POST', '/api/blocks');
+    ({ body: state } = await call<AppState>('GET', '/api/state'));
+    expect(state.break).toBeNull();
+    expect(state.block?.stepText).toBe('B');
   });
 
   it('keeps the plan to three open tasks', async () => {
@@ -504,6 +552,7 @@ describe("today's plan and starting", () => {
       focusMusic: true,
       editEndTime: true,
       endDayOffer: true,
+      breakNext: true,
       focusMusicUrl: 'https://app.endel.io/player/focus',
     });
   });

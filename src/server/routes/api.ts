@@ -75,6 +75,7 @@ export function registerApi(app: FastifyInstance, { db, config, now }: ApiDeps):
         focusMusicUrl: timers.focusMusicUrl,
         editEndTime: timers.editEndTime,
         endDayOffer: timers.endDayOffer,
+        breakNext: timers.breakNext,
       },
       endDayOffer: open !== null && timers.endDayOffer && isEndOfDay(at, day, timers.endDayAfter),
     };

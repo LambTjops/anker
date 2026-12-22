@@ -89,6 +89,7 @@ export const UpdateSettingsBody = z
     focusMusic: z.boolean().optional(),
     editEndTime: z.boolean().optional(),
     endDayOffer: z.boolean().optional(),
+    breakNext: z.boolean().optional(),
     /** Local 24-hour time, HH:MM. */
     endDayAfter: z
       .string()
@@ -177,6 +178,8 @@ export interface Settings {
   endDayOffer: boolean;
   /** Local 24-hour time, HH:MM. */
   endDayAfter: string;
+  /** The Break screen shows what's next, with "Start it now" (skips the rest of the break). */
+  breakNext: boolean;
   /** A body-doubling room, such as a Discord voice channel. '' when unset. */
   focusRoomUrl: string;
   /** Focus music (Endel by default; Brain.fm or anything else). '' when unset. */
@@ -193,7 +196,8 @@ export type FeatureKey =
   | 'calmFocus'
   | 'focusMusic'
   | 'editEndTime'
-  | 'endDayOffer';
+  | 'endDayOffer'
+  | 'breakNext';
 
 /** POST /api/blocks/:id/finish */
 export interface FinishResult {
@@ -201,6 +205,8 @@ export interface FinishResult {
   next: Block | null;
   /** The break that started because the block ran its full time. */
   break: Break | null;
+  /** Done finished a task that was started as is (its only step was its title), so it's closed. */
+  taskDone: boolean;
 }
 
 export interface DoneItem {

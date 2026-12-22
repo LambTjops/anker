@@ -3,7 +3,7 @@ import type { AppState } from '../shared/api.ts';
 import { api } from './api.ts';
 import { Celebration } from './components/Celebration.tsx';
 import { useRoute } from './hooks.ts';
-import { Break } from './screens/Break.tsx';
+import { Break, type UpNext } from './screens/Break.tsx';
 import { Focus } from './screens/Focus.tsx';
 import { Inbox } from './screens/Inbox.tsx';
 import { Now } from './screens/Now.tsx';
@@ -12,6 +12,18 @@ import { Plan } from './screens/Plan.tsx';
 import { Review } from './screens/Review.tsx';
 import { Settings } from './screens/Settings.tsx';
 import { Task } from './screens/Task.tsx';
+
+/**
+ * What Now would offer once the break is over: the current step, a task started as is, or
+ * the next planned task. Null when a task is clear or nothing is picked (Now decides then).
+ */
+function upNext(state: AppState): UpNext | null {
+  const { currentTask: task, currentStep: step, nextTask: next } = state;
+  if (step) return { text: step.text, makeCurrent: null };
+  if (task && !task.hasSteps) return { text: task.title, makeCurrent: null };
+  if (!task && next) return { text: next.title, makeCurrent: next.id };
+  return null;
+}
 
 export function App() {
   const route = useRoute();
@@ -81,6 +93,7 @@ export function App() {
         key={state.break.id}
         brk={state.break}
         features={state.timers}
+        upNext={upNext(state)}
         refresh={refresh}
         onOver={() => setFlash("Break's over.")}
       />

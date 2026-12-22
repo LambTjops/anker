@@ -5,18 +5,30 @@ import { CornerLinks } from '../components/CornerLinks.tsx';
 import { SkipIcon } from '../components/icons.tsx';
 import { mmss, useCountdown } from '../countdown.ts';
 import { useAction } from '../hooks.ts';
-import { signalTimerEnd, softCue } from '../signal.ts';
+import { prepareSignal, signalTimerEnd, softCue } from '../signal.ts';
 import { useTapToShow } from '../tapToShow.ts';
 
-/** A break between focus blocks. When it runs out, Now comes back; nothing starts itself. */
+/** What comes after the break: its text, and the planned task to make current first, if any. */
+export interface UpNext {
+  text: string;
+  makeCurrent: number | null;
+}
+
+/**
+ * A break between focus blocks. When it runs out, Now comes back; nothing starts itself.
+ * With `breakNext` on, it also shows what's next, so the way back is primed, and
+ * "Start it now" goes straight into a block on it (most breaks get cut short anyway).
+ */
 export function Break({
   brk,
   features,
+  upNext,
   refresh,
   onOver,
 }: {
   brk: BreakT;
   features: Pick<Settings, FeatureKey>;
+  upNext: UpNext | null;
   refresh: () => Promise<void>;
   onOver: () => void;
 }) {
@@ -40,6 +52,17 @@ export function Break({
     (clock) => (clock ? `${clock} · Break · Anker` : 'Anker'),
     features.headsUp && brk.plannedSeconds >= 5 * 60 ? softCue : undefined,
   );
+
+  // Starting a block ends the break on the server, so this is one tap from break to work.
+  const startNow = () =>
+    run(async () => {
+      prepareSignal();
+      if (upNext?.makeCurrent != null) await api.makeCurrent(upNext.makeCurrent);
+      await api.startBlock();
+      await refresh();
+    });
+
+  const next = features.breakNext ? upNext : null;
 
   const extend = () =>
     run(async () => {
@@ -88,6 +111,13 @@ export function Break({
         />
       </div>
 
+      {next && (
+        <div class="stack up-next">
+          <p class="task-label">After the break</p>
+          <p class="lead">{next.text}</p>
+        </div>
+      )}
+
       <div class="row">
         <button
           class="icon quiet plus-five"
@@ -108,6 +138,12 @@ export function Break({
           <SkipIcon />
         </button>
       </div>
+
+      {next && (
+        <button class="quiet" disabled={busy} onClick={startNow}>
+          Start it now
+        </button>
+      )}
 
       {error && <p class="note">{error}</p>}
     </main>
