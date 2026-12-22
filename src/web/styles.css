@@ -350,6 +350,8 @@ textarea::placeholder {
 }
 
 .check input {
+  /* Same size on every row, even when the label wraps. */
+  flex: none;
   width: 1.4rem;
   height: 1.4rem;
   accent-color: var(--accent);
@@ -404,6 +406,10 @@ button.plus-five {
 /* Break screen: what comes after it, small and muted. */
 .up-next {
   gap: 0.25rem;
+}
+
+.up-next button {
+  margin-top: 0.75rem;
 }
 
 .up-next .lead {

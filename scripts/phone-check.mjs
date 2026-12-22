@@ -114,7 +114,11 @@ check(
 );
 await layout(page, '4-break-with-next');
 await page.getByRole('button', { name: 'Start it now' }).click();
-await page.getByRole('timer').waitFor();
+// The Break screen has a timer too, so wait for the next task's heading on Focus instead.
+await page
+  .getByRole('heading', { name: 'Book the dentist for George' })
+  .waitFor({ timeout: 10_000 })
+  .catch(() => {});
 check(
   'Start it now runs a block on the next task',
   await page.getByRole('heading', { name: 'Book the dentist for George' }).isVisible(),

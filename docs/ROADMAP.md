@@ -61,7 +61,7 @@ A feature earns its place only if it breaks this loop at one of these points:
 
 **Known loose ends**
 
-- ~~**Basic auth is off in prod**~~ Back on from 2026-12-22 (D5 settled). Was: turned off for testing. The data is readable by anyone with the URL. Revisit
+- ~~**Basic auth is off in prod**~~ Wrong by 2026-12-22: it was on (inside `location /`); now at server level (D5 settled). The data is readable by anyone with the URL. Revisit
   before the Focus shield ships (see D5).
 - **The owner's email is on the public commits.** Optional: switch to GitHub's noreply address and rewrite history.
 - **Not yet tried on a real device:** the done-moment animation and sounds, and the heads-up chime while a tab is

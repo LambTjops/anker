@@ -52,8 +52,8 @@ Handy for testing the timers: set them to 1 minute in ⋯ → Settings (`FOCUS_M
 Production runs from a clone of this repo at `/docker/anker`. It is the `anker` service in the
 host's main `/docker/docker-compose.yml` (on SWAG's `onsnet` network), not this repo's `compose.yaml`.
 The data lives in `/docker/anker/data/anker.db`. The live SWAG conf is
-`/docker/swag/config/nginx/proxy-confs/anker.subdomain.conf`. Basic auth is **on** (Nico asked on
-2026-12-22, after it had been off for testing since September). It uses SWAG's shared login file
+`/docker/swag/config/nginx/proxy-confs/anker.subdomain.conf`. Basic auth is **on** (set at server level on
+2026-12-22; an older note said it was off, but it had been on inside `location /`). It uses SWAG's shared login file
 `/config/nginx/.htpasswd`, the same login as hub.onsnet.nz; the manifest and icons stay open so
 "Add to Home screen" works. After changing the conf: `docker exec swag nginx -t && docker exec swag nginx -s reload`.
 

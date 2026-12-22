@@ -1,10 +1,10 @@
 ---
 status: Live
 updated: 2026-12-22
-next: Test at phone size on alpha and deploy the review fixes
-waiting: Your OK for alpha to test and deploy the fixes
+next: Decide on the review's remaining proposals (docs/REVIEW-2026-12.md)
+waiting: Which proposal next, if any (getting back to Anker each day, the coach)
 ---
 
-Nico uses it (22 Dec). A UX review on 22 Dec found that breaks get cut short, Stuck rarely helps and
-the login is off. Fixes are on master but not deployed yet. Findings and proposals are in
-docs/REVIEW-2026-12.md.
+Nico uses it. The 22 Dec UX review is live: what's next and Start it now on the Break screen, Done
+closes a task started as is, and Stuck → Skip for now sends the step to the back. Login is on (the
+hub's). Two small layout fixes are on master and go live with the next deploy.

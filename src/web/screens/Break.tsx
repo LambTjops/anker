@@ -115,6 +115,10 @@ export function Break({
         <div class="stack up-next">
           <p class="task-label">After the break</p>
           <p class="lead">{next.text}</p>
+          {/* A plain button, not a quiet link: it's the one shortcut on this screen. */}
+          <button disabled={busy} onClick={startNow}>
+            Start it now
+          </button>
         </div>
       )}
 
@@ -138,12 +142,6 @@ export function Break({
           <SkipIcon />
         </button>
       </div>
-
-      {next && (
-        <button class="quiet" disabled={busy} onClick={startNow}>
-          Start it now
-        </button>
-      )}
 
       {error && <p class="note">{error}</p>}
     </main>

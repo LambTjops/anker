@@ -95,7 +95,7 @@ cd /docker/anker && git pull
 cd /docker && docker compose up -d --build anker
 ```
 
-Prod is the `anker` service in the host's main `/docker/docker-compose.yml` (network `onsnet`), not this repo's `compose.yaml`. It's live at https://anker.onsnet.nz. The live SWAG conf (`/docker/swag/config/nginx/proxy-confs/anker.subdomain.conf`) has basic auth **on**, with SWAG's shared login file `/config/nginx/.htpasswd` (Nico asked for it back on 2026-12-22). Don't turn it off unless he asks.
+Prod is the `anker` service in the host's main `/docker/docker-compose.yml` (network `onsnet`), not this repo's `compose.yaml`. It's live at https://anker.onsnet.nz. The live SWAG conf (`/docker/swag/config/nginx/proxy-confs/anker.subdomain.conf`) has basic auth **on**, with SWAG's shared login file `/config/nginx/.htpasswd` (moved to server level on 2026-12-22; Nico wants it on). Don't turn it off unless he asks.
 
 ## Brand
 
