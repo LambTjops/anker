@@ -7,4 +7,4 @@ waiting: Which proposal next, if any (getting back to Anker each day, the coach)
 
 Nico uses it. The 22 Dec UX review is live: what's next and Start it now on the Break screen, Done
 closes a task started as is, and Stuck → Skip for now sends the step to the back. Login is on (the
-hub's). Two small layout fixes are on master and go live with the next deploy.
+hub's). The two layout fixes from the phone check went live the same evening (be4f2e0).
