@@ -67,6 +67,12 @@ cd /docker && docker compose up -d --build anker
 Replace the `networks:` block in `compose.yaml` with `ports: ['127.0.0.1:3000:3000']`
 (or the host's LAN IP, firewalled to the SWAG host), and point `$upstream_app` at that host.
 
+## Phone-size check
+
+`scripts/phone-check.mjs` walks the main flow (Now → Focus → Break → next task, plus Settings, Plan and
+Inbox) in a 390 × 844 phone viewport with Playwright and saves a screenshot of each screen. Run it
+against a throwaway container, never prod: the header of the script has the exact commands.
+
 ## Backup and restore
 
 - **Download a JSON export:** Inbox → "Export backup (JSON)", or `GET /api/export`.
