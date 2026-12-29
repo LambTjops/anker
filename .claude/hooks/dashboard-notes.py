@@ -46,8 +46,9 @@ def status_reminder():
         current = ""
     lines = ["## This project's STATUS.md", "",
              "The projects hub shows this project's card from STATUS.md (format in CLAUDE.md, "
-             "\"Keep STATUS.md current\"). Update it before you finish if this session changes "
-             "what's happening, what's next or what waits on Nico."]
+             "\"Keep STATUS.md current\"). Read any notes from Nico below before you change "
+             "anything. At the end of every change you commit, update STATUS.md too, so the hub "
+             "stays true; the hub flags a STATUS.md that is older than the latest commits."]
     lines += ["", "Current STATUS.md:", "", current] if current else ["", "There is no STATUS.md yet: create one."]
     print("\n".join(lines) + "\n")
 

@@ -103,18 +103,21 @@ The user-facing name is always **Anker**. In code, env and URLs it is lowercase 
 
 ## Notes from the projects dashboard
 
-Nico leaves notes for this project on his dashboard (projects.onsnet.nz). Each one is
-an open GitHub issue in this repo with the label `note`. A SessionStart hook
-(`.claude/hooks/dashboard-notes.py`) prints them at the start of every session. Take
-them into account; when you've acted on one, reply on the issue with what you did and
-close it. If the hook printed nothing, there are no open notes (or gh isn't signed in:
-`gh api "repos/LambTjops/anker/issues?labels=note"` checks).
+**Read these first, before you change anything.** Nico leaves notes for this project on
+his hub (hub.onsnet.nz). Each one is an open GitHub issue in this repo with the label
+`note`. A SessionStart hook (`.claude/hooks/dashboard-notes.py`) prints them at the start
+of every session. If it printed no notes section, check before you start, since gh may be
+signed out: `gh api "repos/LambTjops/anker/issues?labels=note&state=open"`. Take the notes into
+account in what you do. When you've acted on one, reply on the issue with what you did and
+close it.
 
 ## Keep STATUS.md current
 
-The projects hub (hub.onsnet.nz) draws this project's card from `STATUS.md` in the
-repo root. Before you finish any session that changed the project or learned what's
-next, update it, so Nico sees what's true without asking:
+**Update it at the end of every change.** The hub (hub.onsnet.nz) draws this project's
+card from `STATUS.md` in the repo root. Whenever you commit a change to this project (code,
+docs, a release or a deploy), or learn what's next or what waits on Nico, update STATUS.md
+before you finish, in the same commit or right after it. The hub flags a project whose
+STATUS.md is older than its latest commits, so a missed update shows on the Status page.
 
 ```
 ---
@@ -126,6 +129,6 @@ waiting: what waits on Nico, one line; leave empty when nothing does
 A few plain lines on what's happening now.
 ```
 
-Commit it with your work. If a commit changes only STATUS.md, start its message with
-`Status:` and end it with `[skip ci]`, so no build starts. Leave `status: Paused` alone
-unless Nico says otherwise.
+If a commit changes only STATUS.md, start its message with `Status:` and end it with
+`[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise.
+
