@@ -147,6 +147,13 @@ LambTjops/onsnet-hub (buildings and `flows`). If any is wrong or missing, fix it
 first, run its tests, commit, push); if you can't, open an issue on that repo with the label
 `note` saying what changed.
 
+**Keep Accounts & keys true.** The hub's Accounts & keys page is a hand-kept list:
+`accounts.json` in LambTjops/onsnet-hub. After you add, replace, move or remove a login, API
+key, token, certificate or paid plan this project depends on, fix its entry there (pull first,
+run its tests, commit, push): what it's for, what uses it, how to renew and revoke it, and when
+it runs out. Never put the secret itself in it, or in an issue. If you can't edit that repo,
+open an issue there with the label `note` saying what changed.
+
 If a commit changes only STATUS.md, start its message with `Status:` and end it with
 `[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise, and
 the same for a status line ending `# set by Nico on the hub`: he chose it on the Projects page.
