@@ -139,6 +139,14 @@ is optional: each part names a building id or a project's name (or `disks`), the
 (orders and requests), `rail` (big files), `foot` (people visiting) or `metro` (background
 work). Change them when the project changes what it is.
 
+**Keep the City's connections true.** The City draws who talks to whom. Most of those lines
+are written by hand, so nothing notices when they go stale. After any change to what this
+project talks to, where it reads or writes files, its containers, ports, web address or
+Uptime Kuma checks: update `connects:`, then read the lines for it in `city.json` in
+LambTjops/onsnet-hub (buildings and `flows`). If any is wrong or missing, fix it there (pull
+first, run its tests, commit, push); if you can't, open an issue on that repo with the label
+`note` saying what changed.
+
 If a commit changes only STATUS.md, start its message with `Status:` and end it with
 `[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise, and
 the same for a status line ending `# set by Nico on the hub`: he chose it on the Projects page.
