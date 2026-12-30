@@ -133,12 +133,13 @@ A few plain lines on what's happening now.
 ```
 
 **Its place in Onsnet City.** `building` is what the project is, from: bank, bookshop, cinema, clinic, depot, exchange, factory, gate, kiosk, lab, lighthouse, mast, observatory, office, pharmacy, port, racetrack, school, shed, shipyard, shop, stadium, townhall, university, warehouse, watchtower, workshop.
-`neighbourhood` is one of: `media` (Media quarter), `storage` (Warehouse district), `civic` (Civic centre), `labs` (Labs and workshops), `life` (Health and sport), `market` (Market street), `campus` (Campus), `new` (New arrivals). Pick what fits (a shop for something that sells, a
+`neighbourhood` is one of: `media` (Media quarter), `storage` (Warehouse district), `labs` (Labs and workshops), `civic` (Civic centre), `life` (Health and sport), `market` (Market street), `campus` (Campus), `new` (New arrivals). Pick what fits (a shop for something that sells, a
 clinic for health, a school for a course). When you create a project, set both. `connects`
 is optional: each part names a building id or a project's name (or `disks`), then `road`
 (orders and requests), `rail` (big files), `foot` (people visiting) or `metro` (background
 work). Change them when the project changes what it is.
 
 If a commit changes only STATUS.md, start its message with `Status:` and end it with
-`[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise.
+`[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise, and
+the same for a status line ending `# set by Nico on the hub`: he chose it on the Projects page.
 
