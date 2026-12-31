@@ -154,6 +154,13 @@ run its tests, commit, push): what it's for, what uses it, how to renew and revo
 it runs out. Never put the secret itself in it, or in an issue. If you can't edit that repo,
 open an issue there with the label `note` saying what changed.
 
+**Record known issues.** The hub's Known issues & workarounds page (hub.onsnet.nz/issues.html)
+is where Nico looks these up. When you hit a bug, a limit or need a workaround that could come
+up again, add or update its entry in `known-issues.json` in LambTjops/onsnet-hub (pull first,
+run its tests, commit, push): what happens, what to do, and the day. When it's solved, set it
+to `fixed` and keep it. No secrets. If you can't edit that repo, open an issue there with the
+label `note`.
+
 If a commit changes only STATUS.md, start its message with `Status:` and end it with
 `[skip ci]`, so no build starts. Leave `status: Paused` alone unless Nico says otherwise, and
 the same for a status line ending `# set by Nico on the hub`: he chose it on the Projects page.
